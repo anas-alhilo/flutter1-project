@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:flutter1_project/database/db_controller.dart';
+import 'package:flutter1_project/database/prefs/shared_pref_controller.dart';
+import 'package:flutter1_project/l10n/app_localizations.dart';
+import 'package:flutter1_project/provider/language_provider.dart';
+import 'package:flutter1_project/screens/auth/login_screen.dart';
+import 'package:flutter1_project/screens/auth/register_screen.dart';
+import 'package:flutter1_project/screens/core/launch_screen.dart';
+import 'package:flutter1_project/screens/core/onboarding_screen.dart';
+import 'package:flutter1_project/screens/tabs/main_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SharedPrefController().initSharedPreferences();
+  await DbController().initDatabase();
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ScreenUtilInit(
+      designSize: Size(375, 812),
+      child: ChangeNotifierProvider<LanguageProvider>(
+        create: (context) => LanguageProvider(),
+        builder: (context, child) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+
+          // Localizations
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale(Provider.of<LanguageProvider>(context).language),
+
+          // Localizations
+          initialRoute: '/launch_screen',
+          routes: {
+            '/launch_screen': (context) => LaunchScreen(),
+            '/onboarding_screen': (context) => OnboardingScreen(),
+            '/login_screen': (context) => LoginScreen(),
+            '/register_screen': (context) => RegisterScreen(),
+            '/main_screen': (context) => MainScreen(),
+          },
+        ),
+      ),
+    );
+  }
+}
